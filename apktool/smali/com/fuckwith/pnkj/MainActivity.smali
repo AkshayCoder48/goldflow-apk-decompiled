@@ -20,6 +20,8 @@
 
     invoke-static {p0}, Lcom/fuckwith/pnkj/GoldFlowSplash;->show(Landroid/app/Activity;)V
 
+    invoke-static {p0}, Lcom/goldflow/speedramp/AutoSpeedRampOverlay;->attach(Landroid/app/Activity;)V
+
     const-string p1, "1.1.0"
 
     sput-object p1, Lzk1;->u:Ljava/lang/String;
