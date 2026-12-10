@@ -16,12 +16,22 @@ import sys
 
 SPLASH_CALL = "invoke-static {p0}, Lcom/fuckwith/pnkj/GoldFlowSplash;->show(Landroid/app/Activity;)V"
 OVERLAY_CALL = "invoke-static {p0}, Lcom/goldflow/speedramp/AutoSpeedRampOverlay;->attach(Landroid/app/Activity;)V"
-ACTIVITY_ENTRY = (
-    '        <activity android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" '
-    'android:exported="false" '
-    'android:name="com.goldflow.speedramp.AutoSpeedRampActivity" '
-    'android:theme="@android:style/Theme.DeviceDefault.NoActionBar"/>'
-)
+ACTIVITY_ENTRIES = [
+    (
+        "com.goldflow.speedramp.AutoSpeedRampActivity",
+        '        <activity android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" '
+        'android:exported="false" '
+        'android:name="com.goldflow.speedramp.AutoSpeedRampActivity" '
+        'android:theme="@android:style/Theme.DeviceDefault.NoActionBar"/>',
+    ),
+    (
+        "com.goldflow.nova.NovaEffectsStudioActivity",
+        '        <activity android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" '
+        'android:exported="false" '
+        'android:name="com.goldflow.nova.NovaEffectsStudioActivity" '
+        'android:theme="@android:style/Theme.DeviceDefault.NoActionBar"/>',
+    ),
+]
 
 
 def patch_main_activity(apktool_dir: pathlib.Path) -> None:
@@ -52,17 +62,21 @@ def patch_manifest(apktool_dir: pathlib.Path) -> None:
         raise FileNotFoundError(f"AndroidManifest.xml not found at {manifest_path}")
 
     content = manifest_path.read_text(encoding="utf-8")
-    if "com.goldflow.speedramp.AutoSpeedRampActivity" in content:
-        print("[OK] AndroidManifest.xml already contains AutoSpeedRampActivity.")
-        return
-
     anchor = "</application>"
     if anchor not in content:
         raise RuntimeError("Could not locate </application> in AndroidManifest.xml")
 
-    patched = content.replace(anchor, f"{ACTIVITY_ENTRY}\n    {anchor}", 1)
-    manifest_path.write_text(patched, encoding="utf-8")
-    print(f"[PATCHED] {manifest_path}")
+    changed = False
+    for class_name, entry in ACTIVITY_ENTRIES:
+        if class_name in content:
+            print(f"[OK] AndroidManifest.xml already contains {class_name}.")
+            continue
+        content = content.replace(anchor, f"{entry}\n    {anchor}", 1)
+        changed = True
+        print(f"[PATCHED] Registered {class_name} in {manifest_path}")
+
+    if changed:
+        manifest_path.write_text(content, encoding="utf-8")
 
 
 def main() -> None:

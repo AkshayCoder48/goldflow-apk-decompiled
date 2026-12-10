@@ -66,5 +66,6 @@
             </intent-filter>
         </receiver>
             <activity android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" android:exported="false" android:name="com.goldflow.speedramp.AutoSpeedRampActivity" android:theme="@android:style/Theme.DeviceDefault.NoActionBar"/>
+            <activity android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" android:exported="false" android:name="com.goldflow.nova.NovaEffectsStudioActivity" android:theme="@android:style/Theme.DeviceDefault.NoActionBar"/>
     </application>
 </manifest>

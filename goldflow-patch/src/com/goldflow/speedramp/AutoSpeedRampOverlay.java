@@ -40,38 +40,24 @@ public final class AutoSpeedRampOverlay {
             pill.setTag("gf_auto_speedramp_pill");
             pill.setOrientation(LinearLayout.HORIZONTAL);
             pill.setGravity(Gravity.CENTER_VERTICAL);
-            pill.setPadding(dp(d, 11), dp(d, 7), dp(d, 13), dp(d, 7));
+            pill.setPadding(dp(d, 6), dp(d, 5), dp(d, 6), dp(d, 5));
 
             GradientDrawable bg = new GradientDrawable();
             bg.setColor(OBSIDIAN);
-            bg.setCornerRadius(dp(d, 20));
+            bg.setCornerRadius(dp(d, 22));
             bg.setStroke(dp(d, 1.2f), BORDER_GOLD);
             pill.setBackground(bg);
             pill.setElevation(dp(d, 10));
 
-            View dot = new View(activity);
-            int dotSize = dp(d, 9);
-            LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dotSize, dotSize);
-            dot.setLayoutParams(dotLp);
-            GradientDrawable dotBg = new GradientDrawable();
-            dotBg.setColor(GOLD);
-            dotBg.setShape(GradientDrawable.OVAL);
-            dot.setBackground(dotBg);
-            pill.addView(dot);
+            TextView speedBtn = makeActionChip(activity, d, "⚡ Speedramp", GOLD, 0x26FFC400);
+            TextView novaBtn = makeActionChip(activity, d, "✦ Nova FX", 0xFF38BDF8, 0x2638BDF8);
+            LinearLayout.LayoutParams novaLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            novaLp.leftMargin = dp(d, 5);
+            novaBtn.setLayoutParams(novaLp);
 
-            TextView label = new TextView(activity);
-            label.setText("Auto Speedramp");
-            label.setTextColor(GOLD);
-            label.setTextSize(11.5f);
-            label.setTypeface(Typeface.DEFAULT_BOLD);
-            label.setSingleLine(true);
-            LinearLayout.LayoutParams lblLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-            );
-            lblLp.leftMargin = dp(d, 6);
-            label.setLayoutParams(lblLp);
-            pill.addView(label);
+            pill.addView(speedBtn);
+            pill.addView(novaBtn);
 
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -79,39 +65,23 @@ public final class AutoSpeedRampOverlay {
             );
             lp.gravity = Gravity.TOP | Gravity.END;
             lp.topMargin = dp(d, 44);
-            lp.rightMargin = dp(d, 12);
+            lp.rightMargin = dp(d, 10);
 
-            pill.setOnTouchListener(new View.OnTouchListener() {
-                float downRawX, downRawY, startTx, startTy;
-                boolean moved;
-
+            attachDragAndClick(speedBtn, pill, d, new Runnable() {
                 @Override
-                public boolean onTouch(View v, MotionEvent e) {
-                    switch (e.getActionMasked()) {
-                        case MotionEvent.ACTION_DOWN:
-                            downRawX = e.getRawX();
-                            downRawY = e.getRawY();
-                            startTx = v.getTranslationX();
-                            startTy = v.getTranslationY();
-                            moved = false;
-                            return true;
-                        case MotionEvent.ACTION_MOVE:
-                            float dx = e.getRawX() - downRawX;
-                            float dy = e.getRawY() - downRawY;
-                            if (Math.hypot(dx, dy) > dp(d, 6)) moved = true;
-                            if (moved) {
-                                v.setTranslationX(startTx + dx);
-                                v.setTranslationY(startTy + dy);
-                            }
-                            return true;
-                        case MotionEvent.ACTION_UP:
-                            if (!moved) {
-                                Intent intent = new Intent(activity, AutoSpeedRampActivity.class);
-                                activity.startActivity(intent);
-                            }
-                            return true;
-                        default:
-                            return false;
+                public void run() {
+                    activity.startActivity(new Intent(activity, AutoSpeedRampActivity.class));
+                }
+            });
+
+            attachDragAndClick(novaBtn, pill, d, new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Intent intent = new Intent();
+                        intent.setClassName(activity, "com.goldflow.nova.NovaEffectsStudioActivity");
+                        activity.startActivity(intent);
+                    } catch (Throwable ignored) {
                     }
                 }
             });
@@ -119,6 +89,57 @@ public final class AutoSpeedRampOverlay {
             root.addView(pill, lp);
         } catch (Throwable ignored) {
         }
+    }
+
+    private static TextView makeActionChip(Activity activity, float d, String text, int fgColor, int bgColor) {
+        TextView tv = new TextView(activity);
+        tv.setText(text);
+        tv.setTextColor(fgColor);
+        tv.setTextSize(11f);
+        tv.setTypeface(Typeface.DEFAULT_BOLD);
+        tv.setSingleLine(true);
+        tv.setPadding(dp(d, 9), dp(d, 5), dp(d, 9), dp(d, 5));
+        GradientDrawable gd = new GradientDrawable();
+        gd.setColor(bgColor);
+        gd.setCornerRadius(dp(d, 16));
+        tv.setBackground(gd);
+        return tv;
+    }
+
+    private static void attachDragAndClick(View target, final View dragRoot, final float d, final Runnable onClick) {
+        target.setOnTouchListener(new View.OnTouchListener() {
+            float downRawX, downRawY, startTx, startTy;
+            boolean moved;
+
+            @Override
+            public boolean onTouch(View v, MotionEvent e) {
+                switch (e.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        downRawX = e.getRawX();
+                        downRawY = e.getRawY();
+                        startTx = dragRoot.getTranslationX();
+                        startTy = dragRoot.getTranslationY();
+                        moved = false;
+                        return true;
+                    case MotionEvent.ACTION_MOVE:
+                        float dx = e.getRawX() - downRawX;
+                        float dy = e.getRawY() - downRawY;
+                        if (Math.hypot(dx, dy) > dp(d, 6)) moved = true;
+                        if (moved) {
+                            dragRoot.setTranslationX(startTx + dx);
+                            dragRoot.setTranslationY(startTy + dy);
+                        }
+                        return true;
+                    case MotionEvent.ACTION_UP:
+                        if (!moved) {
+                            onClick.run();
+                        }
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+        });
     }
 
     private static int dp(float density, float value) {

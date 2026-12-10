@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ============================================================================
+   MINIMAX — erosão, dilatação, abertura e fechamento
+  ============================================================================
+
+  O efeito de morfologia matemática do After Effects, com o mesmo comportamento
+  observável: para cada pixel, o MENOR (ou o MAIOR) valor dentro de uma janela
+  de raio R.
+
+    Mínimo               = erosão    (encolhe o claro, cresce o escuro)
+    Máximo               = dilatação (cresce o claro, encolhe o escuro)
+    Mínimo e depois máximo = abertura  (apaga pontinho claro, mantém o resto)
+    Máximo e depois mínimo = fechamento (tapa buraco escuro, mantém o resto)
+
+  Em alfa, é a ferramenta de matte: engordar ou afinar um recorte, tirar
+  pontinhos soltos de um chroma key, fechar falhas dentro da máscara.
+
+  ============================================================================
+   POR QUE ISTO NÃO É UM LAÇO DE 2R+1 AMOSTRAS
+  ============================================================================
+
+  Raio 500 numa janela quadrada são 1.002.001 leituras de textura por pixel.
+  Separando em horizontal + vertical caem para 2.002 — ainda impossível.
+
+  Aqui a operação é decomposta numa CADEIA de passos esparsos de três amostras
+  cada, cujo alcance quase triplica a cada volta:
+
+      raio 1   → 1 passo   →  3 leituras por direção
+      raio 5   → 3 passos  →  9
+      raio 50  → 5 passos  → 15
+      raio 500 → 7 passos  → 21
+
+  E o resultado é IGUAL ao da janela cheia, não parecido: a conta está em
+  `Morfologia.kt`, com teste de JVM que compara cada pixel contra a definição.
+
+  O número de repetições sai do próprio raio (`<iterations mode="morfologia">`),
+  então raio pequeno custa pouco de verdade — não é um teto fixo com passos
+  vazios.
+
+  ============================================================================
+   O ALFA DESTE MOTOR É RETO (não pré-multiplicado)
+  ============================================================================
+
+  O compositor usa a fórmula do W3C com cor NÃO pré-multiplicada (ver
+  `EngineShaders.COMPOSITE_FRAGMENT`). Isso tem uma consequência direta aqui:
+  **o RGB de um pixel transparente é lixo** — ninguém garante o que está lá.
+
+  Se a dilatação de cor olhasse esses pixels, o preto (ou o que estivesse
+  guardado no canal) venceria o máximo e apareceria um halo em volta de tudo
+  que tem borda suave. Por isso, quando a operação mexe em COR, amostras com
+  alfa zero não participam: elas não têm cor para oferecer.
+
+  O canal ALFA é tratado sempre reto, sem esse cuidado — alfa não tem lixo.
+
+  Esta é uma diferença deliberada em relação a processar os quatro canais às
+  cegas, e está aqui escrita porque é exatamente o tipo de decisão que some no
+  código e reaparece como "apareceu uma borda preta".
+-->
+<effect
+    id="nova.effect.minimax"
+    name="Mínimo e máximo"
+    name-en="Minimax"
+    desc="Erosão, dilatação, abertura e fechamento. A ferramenta de engordar ou afinar um recorte."
+    desc-en="Morphological minimum/maximum: erode, dilate, open and close."
+    category="matte"
+    tags="minimax,minimo,maximo,erosao,dilatacao,morfologia,matte,choke,spread,erode,dilate,abertura,fechamento">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <!-- Onde o passe horizontal deposita o resultado para o vertical ler. -->
+        <texture id="morf" src="buffer" />
+
+        <selector id="operation" label="Operação" default="1"
+                  options="Mínimo|Máximo|Mínimo e depois máximo|Máximo e depois mínimo" />
+
+        <selector id="channel" label="Canal" default="0"
+                  options="Cor|Alfa e cor|Vermelho|Verde|Azul|Alfa" />
+
+        <selector id="direction" label="Direção" default="0"
+                  options="Horizontal e vertical|Horizontal|Vertical" />
+
+        <!--
+          Raio em PIXELS do alvo de render.
+
+          Inteiro, e não fracionário: a operação é sobre uma vizinhança de
+          pixels, e "meio pixel de erosão" não é definido sem inventar uma
+          interpolação que o After Effects também não faz.
+
+          O teto de 500 é o pedido; a cadeia aguenta 1093 com sete passos.
+        -->
+        <slider id="radius" label="Raio"
+                default="1" min="0" max="500" step="1" type="integer"
+                ticks="0,10,50,100,250,500" snap="0,1" />
+
+        <switch id="dontShrinkEdges" label="Não encolher nas bordas" default="false" />
+    </params>
+
+    <!-- Na vitrine, o raio padrão (1 px) não aparece: oito. (vitrine, 0.668.0) -->
+    <preview amostra="personagem">
+        <set param="radius" value="8.0" ate="0.0" />
+    </preview>
+
+    <!--
+      As repetições saem do RAIO, pela cadeia de morfologia, e vêm em dobro: a
+      primeira metade faz uma operação e a segunda faz a outra (abertura e
+      fechamento precisam das duas). Ver `EffectPipeline` e `Morfologia`.
+    -->
+    <iterations param="radius" mode="morfologia" />
+
+    <passes>
+        <pass target="morf" />  <!-- passe 0: horizontal -->
+        <pass />                <!-- passe 1: vertical, para o destino final -->
+    </passes>
+
+    <shader><![CDATA[
+
+// ============================================================================
+//  A CADEIA, DO LADO DA GPU
+// ============================================================================
+//
+// `acIteration` diz em que volta estamos e `acIterationCount` quantas são no
+// total. A metade de baixo faz a primeira operação, a de cima faz a segunda —
+// é assim que "mínimo e depois máximo" cabe numa cadeia só de repetições.
+//
+// O alcance de cada passo é recalculado aqui com a MESMA regra gulosa do
+// `Morfologia.kt`. São no máximo oito voltas de aritmética escalar: mais barato
+// que uma leitura de textura, e evita ter que mandar oito uniforms.
+
+const int OP_MIN = 0;
+const int OP_MAX = 1;
+const int OP_MIN_MAX = 2;
+const int OP_MAX_MIN = 3;
+
+const int CANAL_COR = 0;
+const int CANAL_ALFA_E_COR = 1;
+const int CANAL_R = 2;
+const int CANAL_G = 3;
+const int CANAL_B = 4;
+const int CANAL_ALFA = 5;
+
+const int DIR_HV = 0;
+const int DIR_H = 1;
+const int DIR_V = 2;
+
+/** O salto do passo `passo` (contando do zero) para este raio. */
+float alcanceDoPasso(float raio, int passo) {
+    float alcance = 0.0;
+    for (int k = 0; k < 8; k++) {
+        float salto = min(2.0 * alcance + 1.0, raio - alcance);
+        salto = max(salto, 0.0);
+        if (k == passo) return salto;
+        alcance += salto;
+    }
+    return 0.0;
+}
+
+/** Amostra com a borda repetida — ver o cabeçalho de `Morfologia.kt`. */
+vec4 amostra(vec2 uv) {
+    vec2 preso = clamp(uv, acTexelSize * 0.5, 1.0 - acTexelSize * 0.5);
+    return (acPass == 0) ? texture(inputImg, preso) : texture(morf, preso);
+}
+
+void main() {
+    vec4 centro = amostra(acScreenNorm);
+
+    // Raio zero é identidade, e é o padrão de quem acabou de arrastar o efeito
+    // para a camada: não pode custar nada nem mudar um pixel.
+    if (radius < 0.5) {
+        fragColor = centro;
+        return;
+    }
+
+    // ---------------------------------------------------- qual fase, qual op
+    //
+    // As repetições vêm em dobro (ver o <iterations> lá em cima). A primeira
+    // metade é a fase 0; a segunda, a fase 1.
+    int voltasPorFase = max(acIterationCount / 2, 1);
+    int fase = acIteration / voltasPorFase;
+    int passo = acIteration - fase * voltasPorFase;
+
+    bool maximo;
+    bool trabalha = true;
+
+    if (operation == OP_MIN) {
+        maximo = false;
+        trabalha = (fase == 0);        // a segunda metade é cópia
+    } else if (operation == OP_MAX) {
+        maximo = true;
+        trabalha = (fase == 0);
+    } else if (operation == OP_MIN_MAX) {
+        maximo = (fase == 1);          // mínimo, depois máximo
+    } else {
+        maximo = (fase == 0);          // máximo, depois mínimo
+    }
+
+    // ------------------------------------------------- esta direção trabalha?
+    //
+    // O passe 0 anda em X, o 1 em Y. Com "só horizontal", o passe vertical vira
+    // cópia — e vice-versa. Manter os dois passes sempre (em vez de declarar
+    // manifestos diferentes) é o que deixa a direção ser um parâmetro animável
+    // como qualquer outro.
+    bool passeHorizontal = (acPass == 0);
+    if (direction == DIR_H && !passeHorizontal) trabalha = false;
+    if (direction == DIR_V && passeHorizontal) trabalha = false;
+
+    float salto = alcanceDoPasso(radius, passo);
+    if (!trabalha || salto <= 0.0) {
+        fragColor = centro;
+        return;
+    }
+
+    vec2 direcao = passeHorizontal ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+    vec2 deslocamento = direcao * acTexelSize * salto;
+
+    vec4 antes = amostra(acScreenNorm - deslocamento);
+    vec4 depois = amostra(acScreenNorm + deslocamento);
+
+    // ------------------------------------------------------------ o alfa
+    float alfa = centro.a;
+    bool mexeNoAlfa = (channel == CANAL_ALFA || channel == CANAL_ALFA_E_COR);
+    if (mexeNoAlfa) {
+        alfa = maximo
+            ? max(centro.a, max(antes.a, depois.a))
+            : min(centro.a, min(antes.a, depois.a));
+    }
+
+    // ------------------------------------------------------------- a cor
+    //
+    // Amostra transparente não entra na conta da cor: o RGB dela é lixo neste
+    // motor (alfa reto), e deixá-la participar pinta halo na borda. Ver o
+    // cabeçalho deste arquivo.
+    vec3 cor = centro.rgb;
+    bool mexeNaCor = (channel != CANAL_ALFA);
+
+    if (mexeNaCor) {
+        vec3 acumulado = centro.rgb;
+        bool temCentro = centro.a > 0.0001;
+
+        // Começa pelo centro quando ele é opaco; senão, pelo primeiro vizinho
+        // que tiver cor de verdade.
+        bool iniciado = temCentro;
+
+        if (antes.a > 0.0001) {
+            acumulado = iniciado
+                ? (maximo ? max(acumulado, antes.rgb) : min(acumulado, antes.rgb))
+                : antes.rgb;
+            iniciado = true;
+        }
+        if (depois.a > 0.0001) {
+            acumulado = iniciado
+                ? (maximo ? max(acumulado, depois.rgb) : min(acumulado, depois.rgb))
+                : depois.rgb;
+            iniciado = true;
+        }
+
+        // Ninguém na vizinhança tinha cor: fica a do centro, seja ela qual for.
+        vec3 resultado = iniciado ? acumulado : centro.rgb;
+
+        if (channel == CANAL_R) {
+            cor.r = resultado.r;
+        } else if (channel == CANAL_G) {
+            cor.g = resultado.g;
+        } else if (channel == CANAL_B) {
+            cor.b = resultado.b;
+        } else {
+            cor = resultado;
+        }
+    }
+
+    // ================================================================
+    //  NÃO ENCOLHER NAS BORDAS
+    // ================================================================
+    //
+    // A amostragem repete a borda, então o mínimo NÃO come a beirada — é o
+    // comportamento com a chave LIGADA.
+    //
+    // Com ela desligada, o de fora da camada vale preto transparente, e o
+    // mínimo tem que puxar a beirada para zero. Isso não precisa de amostra
+    // nenhuma: se a janela alcança o lado de fora, o zero vence, ponto. Então é
+    // resolvido aqui, no fim, com uma conta de distância — exato e de graça.
+    //
+    // Só vale para as fases de MÍNIMO. No máximo, o zero de fora nunca ganha, e
+    // é por isso que a chave não muda nada em dilatação — igual ao After
+    // Effects, que também só a oferece para quem encolhe.
+    if (!dontShrinkEdges && !maximo) {
+        float distancia = passeHorizontal
+            ? min(acScreenNorm.x, 1.0 - acScreenNorm.x) * acResolution.x
+            : min(acScreenNorm.y, 1.0 - acScreenNorm.y) * acResolution.y;
+
+        // O alcance JÁ percorrido até o fim deste passo: é ele que diz de onde
+        // o lado de fora consegue chegar.
+        float coberto = 0.0;
+        for (int k = 0; k < 8; k++) {
+            if (k > passo) break;
+            coberto += alcanceDoPasso(radius, k);
+        }
+
+        if (distancia - 0.5 < coberto) {
+            if (mexeNoAlfa) alfa = 0.0;
+            if (mexeNaCor) {
+                if (channel == CANAL_R) {
+                    cor.r = 0.0;
+                } else if (channel == CANAL_G) {
+                    cor.g = 0.0;
+                } else if (channel == CANAL_B) {
+                    cor.b = 0.0;
+                } else {
+                    cor = vec3(0.0);
+                }
+            }
+        }
+    }
+
+    fragColor = vec4(cor, alfa);
+}
+
+    ]]></shader>
+</effect>
+

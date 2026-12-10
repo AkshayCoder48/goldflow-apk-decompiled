@@ -1,0 +1,73 @@
+// Gaussiano recursivo (Young/van Vliet de ordem 0) — `CoreKernel_GaussianKernel16`: uma invocação por coluna,
+// ida (de cima para baixo no AE) e volta; o host (`0x180421fd0`) roda nas colunas, transpõe, roda de novo e
+// transpõe de volta — aqui `uLinhas` percorre as linhas direto (da esquerda para a direita). Cada metade é um
+// despacho: a ida grava o resultado dela em `uSaida`; a volta lê esse resultado (`uIda`) e grava a soma.
+// O kernel grava float16 ARREDONDADO AO MAIS PRÓXIMO (`meiaPerto`); a recursão anda em float.
+// Coeficientes do host (`0x180424f30`): ContasDoLooks.gauss.
+layout(local_size_x = 64) in;
+
+uniform highp sampler2D uEntrada;
+uniform highp sampler2D uIda;
+layout(rgba16f, binding = 0) writeonly uniform highp image2D uSaida;
+uniform ivec2 uTamanho;
+uniform bool uDePe;
+uniform bool uLinhas;
+uniform bool uVolta;
+uniform float uA0;
+uniform float uA1;
+uniform float uA2;
+uniform float uA3;
+uniform float uB1;
+uniform float uB2;
+uniform float uCoefP;
+uniform float uCoefN;
+
+/**
+ * Infinito ou NaN vira 0. A recursão leva cada valor até o fim da coluna e depois da linha: um texel só não finito
+ * apagava a imagem inteira (a prévia preta de 25/10/2026). Pelos bits, que o compilador não pode jogar fora.
+ */
+vec4 finito(vec4 v) {
+    uvec4 e = floatBitsToUint(v) & 0x7F800000u;
+    return vec4(e.x == 0x7F800000u ? 0.0 : v.x, e.y == 0x7F800000u ? 0.0 : v.y,
+                e.z == 0x7F800000u ? 0.0 : v.z, e.w == 0x7F800000u ? 0.0 : v.w);
+}
+
+/** O texel da posição `j` da coluna (ou linha) `i`, contadas como o AE conta (linha 0 = topo). */
+ivec2 texel(int i, int j) {
+    ivec2 p = uLinhas ? ivec2(j, i) : ivec2(i, j);
+    if (uDePe) p.y = uTamanho.y - 1 - p.y;
+    return p;
+}
+
+void main() {
+    int i = int(gl_GlobalInvocationID.x);
+    if (i >= (uLinhas ? uTamanho.y : uTamanho.x)) return;
+    int n = uLinhas ? uTamanho.x : uTamanho.y;
+    if (!uVolta) {
+        vec4 xp = finito(texelFetch(uEntrada, texel(i, 0), 0));
+        vec4 yp = xp * uCoefP;
+        vec4 yb = yp;
+        for (int j = 0; j < n; j++) {
+            vec4 xc = finito(texelFetch(uEntrada, texel(i, j), 0));
+            vec4 yc = ((xp * uA1 - yp * uB1) - yb * uB2) + xc * uA0;
+            imageStore(uSaida, texel(i, j), meiaPerto(yc));
+            xp = xc;
+            yb = yp;
+            yp = yc;
+        }
+    } else {
+        vec4 xn = finito(texelFetch(uEntrada, texel(i, n - 1), 0));
+        vec4 xa = xn;
+        vec4 yn = xn * uCoefN;
+        vec4 ya = yn;
+        for (int j = n - 1; j >= 0; j--) {
+            vec4 xc = finito(texelFetch(uEntrada, texel(i, j), 0));
+            vec4 yc = ((xn * uA2 + xa * uA3) - yn * uB1) - ya * uB2;
+            imageStore(uSaida, texel(i, j), meiaPerto(finito(texelFetch(uIda, texel(i, j), 0)) + yc));
+            xa = xn;
+            xn = xc;
+            ya = yn;
+            yn = yc;
+        }
+    }
+}

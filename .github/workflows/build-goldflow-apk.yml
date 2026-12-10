@@ -1,4 +1,4 @@
-name: Build Patched GoldFlow APK (Auto Speedramping)
+name: Build Patched GoldFlow APK (Auto Speedramping + Nova FX & Importer)
 
 on:
   push:
@@ -36,13 +36,14 @@ jobs:
           curl -fSL "https://bitbucket.org/JesusFreke/smali/downloads/baksmali-2.5.2.jar" \
             -o work/tools/baksmali.jar
 
-      - name: Compile Auto Speedramping module to smali_classes3
+      - name: Compile Auto Speedramping & Nova FX Engine to smali_classes3
         run: |
           mkdir -p work/classes work/dex
           javac --release 11 \
             -classpath "$ANDROID_SDK_ROOT/platforms/android-36/android.jar" \
             -d work/classes \
-            goldflow-patch/src/com/goldflow/speedramp/*.java
+            goldflow-patch/src/com/goldflow/speedramp/*.java \
+            goldflow-patch/src/com/goldflow/nova/*.java
 
           "$ANDROID_SDK_ROOT/build-tools/36.0.0/d8" \
             --min-api 27 \
@@ -81,13 +82,13 @@ jobs:
             --ks-key-alias goldflow \
             --ks-pass pass:goldflow123 \
             --key-pass pass:goldflow123 \
-            --out work/GoldFlow-AutoSpeedramp-signed.apk \
+            --out work/GoldFlow-NovaFX-AutoSpeedramp-signed.apk \
             work/goldflow-aligned.apk
 
-          "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner" verify --verbose work/GoldFlow-AutoSpeedramp-signed.apk
+          "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner" verify --verbose work/GoldFlow-NovaFX-AutoSpeedramp-signed.apk
 
       - name: Upload Patched GoldFlow APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: GoldFlow-AutoSpeedramp-APK
-          path: work/GoldFlow-AutoSpeedramp-signed.apk
+          name: GoldFlow-NovaFX-AutoSpeedramp-APK
+          path: work/GoldFlow-NovaFX-AutoSpeedramp-signed.apk
