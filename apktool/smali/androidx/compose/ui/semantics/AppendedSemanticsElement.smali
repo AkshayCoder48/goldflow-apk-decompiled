@@ -1,0 +1,152 @@
+.class public final Landroidx/compose/ui/semantics/AppendedSemanticsElement;
+.super Lb62;
+
+# interfaces
+.implements Lx63;
+
+
+# annotations
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "Lb62;",
+        "Lx63;"
+    }
+.end annotation
+
+
+# instance fields
+.field public final a:Z
+
+.field public final b:Lra1;
+
+
+# direct methods
+.method public constructor <init>(Lra1;Z)V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-boolean p2, p0, Landroidx/compose/ui/semantics/AppendedSemanticsElement;->a:Z
+
+    iput-object p1, p0, Landroidx/compose/ui/semantics/AppendedSemanticsElement;->b:Lra1;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final equals(Ljava/lang/Object;)Z
+    .locals 2
+
+    if-ne p0, p1, :cond_0
+
+    goto :goto_1
+
+    :cond_0
+    instance-of v0, p1, Landroidx/compose/ui/semantics/AppendedSemanticsElement;
+
+    if-nez v0, :cond_1
+
+    goto :goto_0
+
+    :cond_1
+    check-cast p1, Landroidx/compose/ui/semantics/AppendedSemanticsElement;
+
+    iget-boolean v0, p1, Landroidx/compose/ui/semantics/AppendedSemanticsElement;->a:Z
+
+    iget-boolean v1, p0, Landroidx/compose/ui/semantics/AppendedSemanticsElement;->a:Z
+
+    if-eq v1, v0, :cond_2
+
+    goto :goto_0
+
+    :cond_2
+    iget-object p0, p0, Landroidx/compose/ui/semantics/AppendedSemanticsElement;->b:Lra1;
+
+    iget-object p1, p1, Landroidx/compose/ui/semantics/AppendedSemanticsElement;->b:Lra1;
+
+    if-eq p0, p1, :cond_3
+
+    :goto_0
+    const/4 p0, 0x0
+
+    return p0
+
+    :cond_3
+    :goto_1
+    const/4 p0, 0x1
+
+    return p0
+.end method
+
+.method public final f()Lw63;
+    .locals 2
+
+    new-instance v0, Lw63;
+
+    invoke-direct {v0}, Lw63;-><init>()V
+
+    iget-boolean v1, p0, Landroidx/compose/ui/semantics/AppendedSemanticsElement;->a:Z
+
+    iput-boolean v1, v0, Lw63;->g:Z
+
+    iget-object p0, p0, Landroidx/compose/ui/semantics/AppendedSemanticsElement;->b:Lra1;
+
+    invoke-interface {p0, v0}, Lra1;->g(Ljava/lang/Object;)Ljava/lang/Object;
+
+    return-object v0
+.end method
+
+.method public final g()Lu52;
+    .locals 3
+
+    new-instance v0, Lk70;
+
+    const/4 v1, 0x0
+
+    iget-object v2, p0, Landroidx/compose/ui/semantics/AppendedSemanticsElement;->b:Lra1;
+
+    iget-boolean p0, p0, Landroidx/compose/ui/semantics/AppendedSemanticsElement;->a:Z
+
+    invoke-direct {v0, p0, v1, v2}, Lk70;-><init>(ZZLra1;)V
+
+    return-object v0
+.end method
+
+.method public final h(Lu52;)V
+    .locals 1
+
+    check-cast p1, Lk70;
+
+    iget-boolean v0, p0, Landroidx/compose/ui/semantics/AppendedSemanticsElement;->a:Z
+
+    iput-boolean v0, p1, Lk70;->s:Z
+
+    iget-object p0, p0, Landroidx/compose/ui/semantics/AppendedSemanticsElement;->b:Lra1;
+
+    iput-object p0, p1, Lk70;->u:Lra1;
+
+    return-void
+.end method
+
+.method public final hashCode()I
+    .locals 1
+
+    iget-boolean v0, p0, Landroidx/compose/ui/semantics/AppendedSemanticsElement;->a:Z
+
+    invoke-static {v0}, Ljava/lang/Boolean;->hashCode(Z)I
+
+    move-result v0
+
+    mul-int/lit8 v0, v0, 0x1f
+
+    iget-object p0, p0, Landroidx/compose/ui/semantics/AppendedSemanticsElement;->b:Lra1;
+
+    invoke-virtual {p0}, Ljava/lang/Object;->hashCode()I
+
+    move-result p0
+
+    add-int/2addr p0, v0
+
+    return p0
+.end method

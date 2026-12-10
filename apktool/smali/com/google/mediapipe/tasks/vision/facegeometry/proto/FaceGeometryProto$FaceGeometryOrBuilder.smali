@@ -1,0 +1,36 @@
+.class public interface abstract Lcom/google/mediapipe/tasks/vision/facegeometry/proto/FaceGeometryProto$FaceGeometryOrBuilder;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Lk42;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Lcom/google/mediapipe/tasks/vision/facegeometry/proto/FaceGeometryProto;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x609
+    name = "FaceGeometryOrBuilder"
+.end annotation
+
+
+# virtual methods
+.method public abstract synthetic getDefaultInstanceForType()Lj42;
+.end method
+
+.method public abstract getMesh()Lcom/google/mediapipe/tasks/vision/facegeometry/proto/Mesh3DProto$Mesh3d;
+.end method
+
+.method public abstract getPoseTransformMatrix()Lcom/google/mediapipe/formats/proto/MatrixDataProto$MatrixData;
+.end method
+
+.method public abstract hasMesh()Z
+.end method
+
+.method public abstract hasPoseTransformMatrix()Z
+.end method
+
+.method public abstract synthetic isInitialized()Z
+.end method

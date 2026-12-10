@@ -1,0 +1,12 @@
+.class public final enum Lc54;
+.super Lg54;
+
+
+# virtual methods
+.method public final a()Z
+    .locals 0
+
+    const/4 p0, 0x0
+
+    return p0
+.end method

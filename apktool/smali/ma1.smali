@@ -1,0 +1,5 @@
+.class public interface abstract Lma1;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Ldb1;
