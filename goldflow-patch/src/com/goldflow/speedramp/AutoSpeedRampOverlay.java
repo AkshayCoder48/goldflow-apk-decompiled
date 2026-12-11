@@ -49,15 +49,8 @@ public final class AutoSpeedRampOverlay {
             pill.setBackground(bg);
             pill.setElevation(dp(d, 10));
 
-            TextView speedBtn = makeActionChip(activity, d, "⚡ Speedramp", GOLD, 0x26FFC400);
-            TextView novaBtn = makeActionChip(activity, d, "✦ Nova FX", 0xFF38BDF8, 0x2638BDF8);
-            LinearLayout.LayoutParams novaLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            novaLp.leftMargin = dp(d, 5);
-            novaBtn.setLayoutParams(novaLp);
-
+            TextView speedBtn = makeActionChip(activity, d, "⚡ Auto Speedramp", GOLD, 0x26FFC400);
             pill.addView(speedBtn);
-            pill.addView(novaBtn);
 
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -71,18 +64,6 @@ public final class AutoSpeedRampOverlay {
                 @Override
                 public void run() {
                     activity.startActivity(new Intent(activity, AutoSpeedRampActivity.class));
-                }
-            });
-
-            attachDragAndClick(novaBtn, pill, d, new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        Intent intent = new Intent();
-                        intent.setClassName(activity, "com.goldflow.nova.NovaEffectsStudioActivity");
-                        activity.startActivity(intent);
-                    } catch (Throwable ignored) {
-                    }
                 }
             });
 

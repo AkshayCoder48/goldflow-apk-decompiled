@@ -55,6 +55,8 @@ jobs:
           java -jar work/tools/baksmali.jar disassemble \
             work/dex/classes.dex \
             -o apktool/smali_classes3
+          test -f apktool/smali_classes3/com/goldflow/nova/NovaGoldFlowBridge.smali
+          test -f apktool/smali_classes3/com/goldflow/speedramp/AutoSpeedRampOverlay.smali
 
       - name: Ensure MainActivity.smali & AndroidManifest.xml are patched
         run: |

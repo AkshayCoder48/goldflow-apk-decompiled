@@ -1931,7 +1931,7 @@
     .line 142
     :cond_11b
     :try_start_11b
-    const-string v4, "precision mediump float; varying vec2 vTex; uniform sampler2D uInput; void main(){ gl_FragColor = texture2D(uInput, vTex); }"
+    const-string v4, "// uTime\nprecision mediump float; varying vec2 vTex; uniform sampler2D uInput; void main(){ gl_FragColor = texture2D(uInput, vTex); }"
 
     .line 144
     const/high16 v7, 0x3f800000    # 1.0f

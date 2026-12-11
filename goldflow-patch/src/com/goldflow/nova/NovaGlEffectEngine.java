@@ -304,6 +304,93 @@ public final class NovaGlEffectEngine {
         drawQuad();
     }
 
+    /**
+     * Renders a single Nova effect directly from GoldFlow's inputTex into GoldFlow's targetTex
+     * using GoldFlow's existing OpenGL ES 3.0 context, preserving all GoldFlow GL state.
+     */
+    public boolean renderSingleEffectToTexture(
+            NovaEffectManifest.EffectInstance inst,
+            int inputTex,
+            int originalTex,
+            int targetTex,
+            int width,
+            int height,
+            float timeSec,
+            float progress01
+    ) {
+        if (inst == null || inst.manifest == null || inputTex == 0 || targetTex == 0 || width <= 0 || height <= 0) {
+            return false;
+        }
+        int[] savedFbo = new int[1];
+        int[] savedProg = new int[1];
+        int[] savedActiveTex = new int[1];
+        int[] savedViewport = new int[4];
+        GLES30.glGetIntegerv(GLES30.GL_FRAMEBUFFER_BINDING, savedFbo, 0);
+        GLES30.glGetIntegerv(GLES30.GL_CURRENT_PROGRAM, savedProg, 0);
+        GLES30.glGetIntegerv(GLES30.GL_ACTIVE_TEXTURE, savedActiveTex, 0);
+        GLES30.glGetIntegerv(GLES30.GL_VIEWPORT, savedViewport, 0);
+        boolean savedBlend = GLES30.glIsEnabled(GLES30.GL_BLEND);
+        boolean savedScissor = GLES30.glIsEnabled(GLES30.GL_SCISSOR_TEST);
+        boolean savedDepth = GLES30.glIsEnabled(GLES30.GL_DEPTH_TEST);
+
+        int[] wrapperFbo = new int[1];
+        try {
+            init();
+            if (savedScissor) GLES30.glDisable(GLES30.GL_SCISSOR_TEST);
+            if (savedDepth) GLES30.glDisable(GLES30.GL_DEPTH_TEST);
+            GLES30.glDisable(GLES30.GL_BLEND);
+
+            GLES30.glGenFramebuffers(1, wrapperFbo, 0);
+            GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, wrapperFbo[0]);
+            GLES30.glFramebufferTexture2D(
+                    GLES30.GL_FRAMEBUFFER,
+                    GLES30.GL_COLOR_ATTACHMENT0,
+                    GLES30.GL_TEXTURE_2D,
+                    targetTex,
+                    0
+            );
+
+            Fbo dest = new Fbo();
+            dest.fboId = wrapperFbo[0];
+            dest.texId = targetTex;
+            dest.width = width;
+            dest.height = height;
+
+            int srcOrig = originalTex != 0 ? originalTex : inputTex;
+            int outTex = renderSingleEffect(inst, inputTex, srcOrig, dest, width, height, timeSec, progress01);
+            if (outTex == 0) {
+                // Shader compile fallback: passthrough copy inputTex -> targetTex so frame is never black
+                GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, wrapperFbo[0]);
+                GLES30.glDrawBuffers(1, new int[]{GLES30.GL_COLOR_ATTACHMENT0}, 0);
+                GLES30.glViewport(0, 0, width, height);
+                GLES30.glDisable(GLES30.GL_BLEND);
+                GLES30.glUseProgram(passthroughProgram);
+                GLES30.glActiveTexture(GLES30.GL_TEXTURE0);
+                GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, inputTex);
+                GLES30.glUniform1i(GLES30.glGetUniformLocation(passthroughProgram, "uTex"), 0);
+                GLES30.glUniform1i(GLES30.glGetUniformLocation(passthroughProgram, "uFlipY"), 0);
+                drawQuad();
+            }
+            return true;
+        } catch (Throwable t) {
+            Log.e(TAG, "renderSingleEffectToTexture failed for " + inst.manifest.id, t);
+            return false;
+        } finally {
+            GLES30.glBindVertexArray(0);
+            GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, 0);
+            if (wrapperFbo[0] != 0) {
+                GLES30.glDeleteFramebuffers(1, wrapperFbo, 0);
+            }
+            GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, savedFbo[0]);
+            GLES30.glViewport(savedViewport[0], savedViewport[1], savedViewport[2], savedViewport[3]);
+            GLES30.glUseProgram(savedProg[0]);
+            GLES30.glActiveTexture(savedActiveTex[0]);
+            if (savedBlend) GLES30.glEnable(GLES30.GL_BLEND); else GLES30.glDisable(GLES30.GL_BLEND);
+            if (savedScissor) GLES30.glEnable(GLES30.GL_SCISSOR_TEST); else GLES30.glDisable(GLES30.GL_SCISSOR_TEST);
+            if (savedDepth) GLES30.glEnable(GLES30.GL_DEPTH_TEST); else GLES30.glDisable(GLES30.GL_DEPTH_TEST);
+        }
+    }
+
     private int renderSingleEffect(
             NovaEffectManifest.EffectInstance inst,
             int inputTex,
