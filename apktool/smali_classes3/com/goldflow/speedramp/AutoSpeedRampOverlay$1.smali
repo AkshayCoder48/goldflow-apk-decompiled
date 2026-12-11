@@ -30,7 +30,7 @@
         }
     .end annotation
 
-    .line 70
+    .line 63
     iput-object p1, p0, Lcom/goldflow/speedramp/AutoSpeedRampOverlay$1;->val$activity:Landroid/app/Activity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -43,7 +43,7 @@
 .method public run()V
     .registers 5
 
-    .line 73
+    .line 66
     iget-object v0, p0, Lcom/goldflow/speedramp/AutoSpeedRampOverlay$1;->val$activity:Landroid/app/Activity;
 
     new-instance v1, Landroid/content/Intent;
@@ -56,6 +56,6 @@
 
     invoke-virtual {v0, v1}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
 
-    .line 74
+    .line 67
     return-void
 .end method

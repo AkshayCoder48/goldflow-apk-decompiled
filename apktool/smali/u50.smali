@@ -10423,7 +10423,7 @@
 .end method
 
 .method public final O0(Ljava/util/List;[FIILn50;III[F)I
-    .locals 66
+    .locals 74
 
     move-object/from16 v0, p0
 
@@ -11983,6 +11983,60 @@
     :cond_4c
     mul-float/2addr v13, v7
 
+    iget-object v3, v12, Lov0;->a:Ljava/lang/String;
+
+    invoke-static {v3}, Lcom/goldflow/nova/NovaGoldFlowBridge;->isNovaEffect(Ljava/lang/String;)Z
+
+    move-result v14
+
+    if-eqz v14, :cond_nova_skip
+
+    move-object/from16 v66, v3
+
+    move/from16 v67, v2
+
+    iget v14, v0, Lu50;->q1:I
+
+    move/from16 v68, v14
+
+    move/from16 v69, v29
+
+    move/from16 v70, p3
+
+    move/from16 v71, p4
+
+    move-object/from16 v14, v35
+
+    iget-object v14, v14, Lrw2;->b:Ljava/util/LinkedHashMap;
+
+    move-object/from16 v72, v14
+
+    iget v14, v0, Lu50;->v1:F
+
+    move/from16 v73, v14
+
+    invoke-static/range {v66 .. v73}, Lcom/goldflow/nova/NovaGoldFlowBridge;->renderGoldFlowEffect(Ljava/lang/String;IIIIILjava/util/Map;F)Z
+
+    move-result v14
+
+    if-eqz v14, :cond_nova_skip
+
+    move/from16 v7, v29
+
+    move/from16 v10, p3
+
+    move/from16 v11, p4
+
+    iget v5, v0, Lu50;->r1:I
+
+    if-ne v7, v5, :cond_nova_use_r1
+
+    iget v5, v0, Lu50;->s1:I
+
+    :cond_nova_use_r1
+    goto/16 :cond_9b
+
+    :cond_nova_skip
     iget-object v3, v12, Lov0;->e:Ljava/util/List;
 
     invoke-interface {v3}, Ljava/lang/Iterable;->iterator()Ljava/util/Iterator;

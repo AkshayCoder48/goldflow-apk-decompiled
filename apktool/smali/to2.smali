@@ -1079,6 +1079,23 @@
     sget v0, Lto2;->h:I
 
     :cond_3
+    invoke-static {v6}, Lcom/goldflow/nova/NovaGoldFlowBridge;->isNovaEffect(Ljava/lang/String;)Z
+
+    move-result v7
+
+    if-eqz v7, :cond_nova_thumb_skip
+
+    sget v7, Lto2;->f:I
+
+    invoke-static {v6, v0, v7}, Lcom/goldflow/nova/NovaGoldFlowBridge;->renderGoldFlowThumbnail(Ljava/lang/String;II)Z
+
+    move-result v7
+
+    if-eqz v7, :cond_nova_thumb_skip
+
+    return-void
+
+    :cond_nova_thumb_skip
     invoke-static {v8}, Lcz;->W(Ljava/util/List;)I
 
     move-result v7

@@ -32,7 +32,7 @@
 .end method
 
 .method public static attach(Landroid/app/Activity;)V
-    .registers 10
+    .registers 8
 
     .line 29
     const-string v0, "gf_auto_speedramp_pill"
@@ -121,9 +121,9 @@
 
     invoke-static {v2, v5}, Lcom/goldflow/speedramp/AutoSpeedRampOverlay;->dp(FF)I
 
-    move-result v7
+    move-result v5
 
-    invoke-virtual {v3, v4, v6, v0, v7}, Landroid/widget/LinearLayout;->setPadding(IIII)V
+    invoke-virtual {v3, v4, v6, v0, v5}, Landroid/widget/LinearLayout;->setPadding(IIII)V
 
     .line 45
     new-instance v0, Landroid/graphics/drawable/GradientDrawable;
@@ -153,9 +153,9 @@
 
     move-result v4
 
-    const v6, -0x2b50d4
+    const v5, -0x2b50d4
 
-    invoke-virtual {v0, v4, v6}, Landroid/graphics/drawable/GradientDrawable;->setStroke(II)V
+    invoke-virtual {v0, v4, v5}, Landroid/graphics/drawable/GradientDrawable;->setStroke(II)V
 
     .line 49
     invoke-virtual {v3, v0}, Landroid/widget/LinearLayout;->setBackground(Landroid/graphics/drawable/Drawable;)V
@@ -172,125 +172,89 @@
     invoke-virtual {v3, v4}, Landroid/widget/LinearLayout;->setElevation(F)V
 
     .line 52
-    const-string v4, "\u26a1 Speedramp"
+    const-string v4, "\u26a1 Auto Speedramp"
 
-    const/16 v6, -0x3c00
+    const/16 v5, -0x3c00
 
-    const v7, 0x26ffc400
+    const v6, 0x26ffc400
 
-    invoke-static {p0, v2, v4, v6, v7}, Lcom/goldflow/speedramp/AutoSpeedRampOverlay;->makeActionChip(Landroid/app/Activity;FLjava/lang/String;II)Landroid/widget/TextView;
+    invoke-static {p0, v2, v4, v5, v6}, Lcom/goldflow/speedramp/AutoSpeedRampOverlay;->makeActionChip(Landroid/app/Activity;FLjava/lang/String;II)Landroid/widget/TextView;
 
     move-result-object v4
 
     .line 53
-    const-string v6, "\u2726 Nova FX"
-
-    const v7, -0xc74208
-
-    const v8, 0x2638bdf8
-
-    invoke-static {p0, v2, v6, v7, v8}, Lcom/goldflow/speedramp/AutoSpeedRampOverlay;->makeActionChip(Landroid/app/Activity;FLjava/lang/String;II)Landroid/widget/TextView;
-
-    move-result-object v6
-
-    .line 54
-    new-instance v7, Landroid/widget/LinearLayout$LayoutParams;
-
-    const/4 v8, -0x2
-
-    invoke-direct {v7, v8, v8}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
-
-    .line 56
-    invoke-static {v2, v5}, Lcom/goldflow/speedramp/AutoSpeedRampOverlay;->dp(FF)I
-
-    move-result v5
-
-    iput v5, v7, Landroid/widget/LinearLayout$LayoutParams;->leftMargin:I
-
-    .line 57
-    invoke-virtual {v6, v7}, Landroid/widget/TextView;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
-
-    .line 59
     invoke-virtual {v3, v4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 60
-    invoke-virtual {v3, v6}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
-
-    .line 62
+    .line 55
     new-instance v5, Landroid/widget/FrameLayout$LayoutParams;
 
-    invoke-direct {v5, v8, v8}, Landroid/widget/FrameLayout$LayoutParams;-><init>(II)V
+    const/4 v6, -0x2
 
-    .line 66
-    const v7, 0x800035
+    invoke-direct {v5, v6, v6}, Landroid/widget/FrameLayout$LayoutParams;-><init>(II)V
 
-    iput v7, v5, Landroid/widget/FrameLayout$LayoutParams;->gravity:I
+    .line 59
+    const v6, 0x800035
 
-    .line 67
-    const/high16 v7, 0x42300000    # 44.0f
+    iput v6, v5, Landroid/widget/FrameLayout$LayoutParams;->gravity:I
 
-    invoke-static {v2, v7}, Lcom/goldflow/speedramp/AutoSpeedRampOverlay;->dp(FF)I
+    .line 60
+    const/high16 v6, 0x42300000    # 44.0f
 
-    move-result v7
+    invoke-static {v2, v6}, Lcom/goldflow/speedramp/AutoSpeedRampOverlay;->dp(FF)I
 
-    iput v7, v5, Landroid/widget/FrameLayout$LayoutParams;->topMargin:I
+    move-result v6
 
-    .line 68
+    iput v6, v5, Landroid/widget/FrameLayout$LayoutParams;->topMargin:I
+
+    .line 61
     invoke-static {v2, v0}, Lcom/goldflow/speedramp/AutoSpeedRampOverlay;->dp(FF)I
 
     move-result v0
 
     iput v0, v5, Landroid/widget/FrameLayout$LayoutParams;->rightMargin:I
 
-    .line 70
+    .line 63
     new-instance v0, Lcom/goldflow/speedramp/AutoSpeedRampOverlay$1;
 
     invoke-direct {v0, p0}, Lcom/goldflow/speedramp/AutoSpeedRampOverlay$1;-><init>(Landroid/app/Activity;)V
 
     invoke-static {v4, v3, v2, v0}, Lcom/goldflow/speedramp/AutoSpeedRampOverlay;->attachDragAndClick(Landroid/view/View;Landroid/view/View;FLjava/lang/Runnable;)V
 
-    .line 77
-    new-instance v0, Lcom/goldflow/speedramp/AutoSpeedRampOverlay$2;
-
-    invoke-direct {v0, p0}, Lcom/goldflow/speedramp/AutoSpeedRampOverlay$2;-><init>(Landroid/app/Activity;)V
-
-    invoke-static {v6, v3, v2, v0}, Lcom/goldflow/speedramp/AutoSpeedRampOverlay;->attachDragAndClick(Landroid/view/View;Landroid/view/View;FLjava/lang/Runnable;)V
-
-    .line 89
+    .line 70
     invoke-virtual {v1, v3, v5}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
-    :try_end_d3
-    .catchall {:try_start_5 .. :try_end_d3} :catchall_d4
+    :try_end_ae
+    .catchall {:try_start_5 .. :try_end_ae} :catchall_af
 
-    .line 91
-    goto :goto_d5
+    .line 72
+    goto :goto_b0
 
-    .line 90
-    :catchall_d4
+    .line 71
+    :catchall_af
     move-exception p0
 
-    .line 92
-    :goto_d5
+    .line 73
+    :goto_b0
     return-void
 .end method
 
 .method private static attachDragAndClick(Landroid/view/View;Landroid/view/View;FLjava/lang/Runnable;)V
     .registers 5
 
-    .line 110
-    new-instance v0, Lcom/goldflow/speedramp/AutoSpeedRampOverlay$3;
+    .line 91
+    new-instance v0, Lcom/goldflow/speedramp/AutoSpeedRampOverlay$2;
 
-    invoke-direct {v0, p1, p2, p3}, Lcom/goldflow/speedramp/AutoSpeedRampOverlay$3;-><init>(Landroid/view/View;FLjava/lang/Runnable;)V
+    invoke-direct {v0, p1, p2, p3}, Lcom/goldflow/speedramp/AutoSpeedRampOverlay$2;-><init>(Landroid/view/View;FLjava/lang/Runnable;)V
 
     invoke-virtual {p0, v0}, Landroid/view/View;->setOnTouchListener(Landroid/view/View$OnTouchListener;)V
 
-    .line 143
+    .line 124
     return-void
 .end method
 
 .method private static dp(FF)I
     .registers 2
 
-    .line 146
+    .line 127
     mul-float/2addr p0, p1
 
     invoke-static {p0}, Ljava/lang/Math;->round(F)I
@@ -303,33 +267,33 @@
 .method private static makeActionChip(Landroid/app/Activity;FLjava/lang/String;II)Landroid/widget/TextView;
     .registers 7
 
-    .line 95
+    .line 76
     new-instance v0, Landroid/widget/TextView;
 
     invoke-direct {v0, p0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
 
-    .line 96
+    .line 77
     invoke-virtual {v0, p2}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 97
+    .line 78
     invoke-virtual {v0, p3}, Landroid/widget/TextView;->setTextColor(I)V
 
-    .line 98
+    .line 79
     const/high16 p0, 0x41300000    # 11.0f
 
     invoke-virtual {v0, p0}, Landroid/widget/TextView;->setTextSize(F)V
 
-    .line 99
+    .line 80
     sget-object p0, Landroid/graphics/Typeface;->DEFAULT_BOLD:Landroid/graphics/Typeface;
 
     invoke-virtual {v0, p0}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
 
-    .line 100
+    .line 81
     const/4 p0, 0x1
 
     invoke-virtual {v0, p0}, Landroid/widget/TextView;->setSingleLine(Z)V
 
-    .line 101
+    .line 82
     const/high16 p0, 0x41100000    # 9.0f
 
     invoke-static {p1, p0}, Lcom/goldflow/speedramp/AutoSpeedRampOverlay;->dp(FF)I
@@ -352,15 +316,15 @@
 
     invoke-virtual {v0, p2, v1, p0, p3}, Landroid/widget/TextView;->setPadding(IIII)V
 
-    .line 102
+    .line 83
     new-instance p0, Landroid/graphics/drawable/GradientDrawable;
 
     invoke-direct {p0}, Landroid/graphics/drawable/GradientDrawable;-><init>()V
 
-    .line 103
+    .line 84
     invoke-virtual {p0, p4}, Landroid/graphics/drawable/GradientDrawable;->setColor(I)V
 
-    .line 104
+    .line 85
     const/high16 p2, 0x41800000    # 16.0f
 
     invoke-static {p1, p2}, Lcom/goldflow/speedramp/AutoSpeedRampOverlay;->dp(FF)I
@@ -371,9 +335,9 @@
 
     invoke-virtual {p0, p1}, Landroid/graphics/drawable/GradientDrawable;->setCornerRadius(F)V
 
-    .line 105
+    .line 86
     invoke-virtual {v0, p0}, Landroid/widget/TextView;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    .line 106
+    .line 87
     return-object v0
 .end method

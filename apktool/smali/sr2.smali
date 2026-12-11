@@ -3008,6 +3008,8 @@
     .catchall {:try_start_3 .. :try_end_3} :catchall_0
 
     :try_start_4
+    invoke-static {p1, v1}, Lcom/goldflow/nova/NovaGoldFlowBridge;->prepareGoldFlowKfFile(Landroid/content/Context;Ljava/io/File;)V
+
     invoke-static {p0, v0, v1, p3}, Lsr2;->l(Lsr2;Ljava/io/File;Ljava/io/File;Ljava/util/ArrayList;)Lkr1;
 
     move-result-object p0

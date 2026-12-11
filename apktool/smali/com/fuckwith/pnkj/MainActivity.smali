@@ -18,6 +18,8 @@
 
     invoke-super {p0, p1}, Lx10;->onCreate(Landroid/os/Bundle;)V
 
+    invoke-static {p0}, Lcom/goldflow/nova/NovaGoldFlowBridge;->initAndRegisterEffects(Landroid/content/Context;)V
+
     invoke-static {p0}, Lcom/fuckwith/pnkj/GoldFlowSplash;->show(Landroid/app/Activity;)V
 
     invoke-static {p0}, Lcom/goldflow/speedramp/AutoSpeedRampOverlay;->attach(Landroid/app/Activity;)V

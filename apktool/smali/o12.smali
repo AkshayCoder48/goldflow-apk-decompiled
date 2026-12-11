@@ -328,6 +328,8 @@
 
     invoke-virtual {p1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 
+    invoke-static {p0, p1}, Lcom/goldflow/nova/NovaGoldFlowBridge;->rememberImportUri(Landroid/content/Context;Landroid/net/Uri;)V
+
     invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
 
     move-result-object v0
